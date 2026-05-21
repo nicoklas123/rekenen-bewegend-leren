@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actief Leren - Rekenen</title>
+    <style>
+        :root {
+            --primary: #2b5c8f;
+            --primary-hover: #1e4366;
+            --bg: #f4f7f9;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+            --success: #2ed573;
+            --success-bg: #e8f9f0;
+            --danger: #ff4757;
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; }
+        
+        .hidden { display: none !important; }
+        
+        .container { width: 100%; max-width: 850px; background: var(--card-bg); padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); border: 1px solid var(--border); text-align: center; }
+        
+        h1 { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-top: 0; margin-bottom: 8px; }
+        .subtitle { color: var(--text-light); margin-bottom: 30px; font-size: 1.1rem; }
+        
+        /* Formulier & Instellingen */
+        .setup-section { margin-bottom: 25px; text-align: left; }
+        .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--text); font-size: 0.95rem; }
+        input[type="number"] { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem; transition: border-color 0.2s; outline: none; }
+        input[type="number"]:focus { border-color: var(--primary); }
+        
+        /* Knoppen Layout */
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; text-align: left; }
+        @media(min-width: 600px) { .menu-grid { grid-template-columns: 1fr 1fr; } }
+        
+        .btn { padding: 14px 24px; font-size: 1.05rem; font-weight: 600; cursor: pointer; border: none; border-radius: 8px; background-color: var(--primary); color: white; transition: all 0.2s; }
+        .btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        .btn-secondary { background-color: transparent; border: 2px solid var(--border); color: var(--text-light); }
+        .btn-secondary:hover { background-color: var(--bg); color: var(--text); }
+        
+        /* Grote Startknop op het tussenscherm */
+        .btn-large { padding: 20px 40px; font-size: 1.4rem; border-radius: 12px; margin-bottom: 20px; }
+
+        /* Gecentreerde Som */
+        #question { font-size: 6rem; font-weight: 800; margin: 40px 0 20px 0; color: var(--text); letter-spacing: -2px; text-align: center; width: 100%; }
+        
+        /* Opties Kaarten */
+        .options-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 35px; }
+        .option { padding: 30px 15px; border: 2px solid var(--border); border-radius: 12px; background: var(--card-bg); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        .option-val { font-size: 3.8rem; font-weight: 800; display: block; margin-bottom: 5px; color: var(--text); }
+        .movement-icon { font-size: 5.5rem; display: block; margin: 15px 0; line-height: 1; }
+        .movement-text { font-size: 1.15rem; font-weight: 700; color: var(--text-light); display: block; }
+        
+        /* Status Effecten */
+        .correct { border-color: var(--success) !important; background-color: var(--success-bg) !important; transform: scale(1.03); box-shadow: 0 10px 25px rgba(46, 213, 115, 0.15); }
+        .correct .movement-text { color: #1cb159; }
+        
+        /* Visuele Cirkel Timer */
+        .timer-container { position: relative; width: 100px; height: 100px; margin: 40px auto 20px auto; }
+        .timer-svg { transform: rotate(-90deg); width: 100px; height: 100px; }
+        .timer-svg circle { stroke-width: 8px; fill: transparent; }
+        .timer-bg { stroke: var(--border); }
+        .timer-progress { stroke: var(--danger); stroke-linecap: round; }
+        .animate-timer { transition: stroke-dashoffset 1s linear; }
+        .timer-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: 800; color: var(--text); }
+
+        #back-btn { margin-top: 20px; }
+
+        /* Footer Licentie */
+        footer { margin-top: 25px; font-size: 0.85rem; color: var(--text-light); text-align: center; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- INSTELLINGEN & MENU -->
+    <div id="menu">
+        <h1>Bewegend Leren</h1>
+        <p class="subtitle">Stel je training in en kies een categorie om te starten.</p>
+        
+        <div class="setup-grid">
+            <div class="setup-section">
+                <label for="input-time">Tijd per som (1 - 10 sec):</label>
+                <input type="number" id="input-time" min="1" max="10" value="5">
+            </div>
+            <div class="setup-section">
+                <label for="input-count">Aantal oefeningen:</label>
+                <input type="number" id="input-count" min="1" value="10">
+            </div>
+        </div>
+
+        <label style="margin-bottom: 12px; display: block; text-align: left; font-weight: 600;">Kies een rekenonderdeel:</label>
+        <div class="menu-grid">
+            <button class="btn" onclick="selectMode('plus10')">Optellen tot 10</button>
+            <button class="btn" onclick="selectMode('min10')">Aftrekken tot 10</button>
+            <button class="btn" onclick="selectMode('plus20')">Optellen tot 20</button>
+            <button class="btn" onclick="selectMode('min20')">Aftrekken tot 20</button>
+            <button class="btn" onclick="selectMode('tafels')">Maaltafels</button>
+        </div>
+    </div>
+
+    <!-- BLANCO TUSSENSCHERM (STARTKNOP) -->
+    <div id="ready-screen" class="hidden">
+        <h1 style="margin-top: 40px; margin-bottom: 20px;">Klaar voor de start?</h1>
+        <p class="subtitle">Ga klaarstaan om te bewegen. Klik op de knop zodra je wilt beginnen.</p>
+        <button class="btn btn-large" onclick="realStartGame()">Start de training 🚀</button>
+        <br>
+        <button class="btn btn-secondary" onclick="showMenu()">Terug naar instellingen</button>
+    </div>
+
+    <!-- HET SPEL -->
+    <div id="game" class="hidden">
+        <div id="question">0 + 0 =</div>
+        
+        <div class="options-container">
+            <div id="opt0" class="option">
+                <span class="option-val">?</span>
+                <span class="movement-icon">🏃</span>
+                <span class="movement-text">Ren op de plek</span>
+            </div>
+            <div id="opt1" class="option">
+                <span class="option-val">?</span>
+                <span class="movement-icon">💃</span>
+                <span class="movement-text">Draai rond</span>
+            </div>
+            <div id="opt2" class="option">
+                <span class="option-val">?</span>
+                <span class="movement-icon">🦘</span>
+                <span class="movement-text">Spring hoog</span>
+            </div>
+        </div>
+        
+        <!-- Visuele Klok -->
+        <div class="timer-container">
+            <svg class="timer-svg">
+                <circle class="timer-bg" cx="50" cy="50" r="45"></circle>
+                <circle class="timer-progress" id="progress-circle" cx="50" cy="50" r="45"></circle>
+            </svg>
+            <div class="timer-text" id="timer-number">5</div>
+        </div>
+
+        <button id="back-btn" class="btn btn-secondary" onclick="showMenu()">Stoppen</button>
+    </div>
+
+    <!-- EINDSCHERM -->
+    <div id="summary" class="hidden">
+        <div style="font-size: 5rem; margin-bottom: 15px;">🎉</div>
+        <h1>Goed gedaan!</h1>
+        <p class="subtitle" id="summary-text">Je hebt alle oefeningen voltooid.</p>
+        <button class="btn" onclick="showMenu()">Nog een keer</button>
+    </div>
+</div>
+
+<!-- LICENTIE FOOTER -->
+<footer>CC BY-NC-SA 4.0 NicoKlas</footer>
+
+<script>
+    let currentMode = '';
+    let correctAnswer = 0;
+    let timerInterval;
+    let timeoutNext;
+    
+    let secondsPerQuestion = 5;
+    let totalQuestions = 10;
+    let currentQuestionIndex = 0;
+    
+    const circleRadius = 45;
+    const circleCircumference = 2 * Math.PI * circleRadius;
+
+    const movements = [
+        { icon: '🏃', text: 'Ren op de plek' },
+        { icon: '💃', text: 'Draai een rondje' },
+        { icon: '🦘', text: 'Spring in de lucht' },
+        { icon: '🙆', text: 'Handen in de lucht' },
+        { icon: '🦶', text: 'Raak je tenen aan' },
+        { icon: '💪', text: 'Maak spierballen' }
+    ];
+
+    const progressCircle = document.getElementById('progress-circle');
+    if(progressCircle) {
+        progressCircle.style.strokeDasharray = `${circleCircumference} ${circleCircumference}`;
+    }
+
+    function selectMode(mode) {
+        currentMode = mode;
+        
+        let timeInput = parseInt(document.getElementById('input-time').value);
+        let countInput = parseInt(document.getElementById('input-count').value);
+        
+        secondsPerQuestion = isNaN(timeInput) ? 5 : Math.max(1, Math.min(10, timeInput));
+        totalQuestions = isNaN(countInput) ? 10 : Math.max(1, countInput);
+        
+        currentQuestionIndex = 0;
+
+        document.getElementById('menu').classList.add('hidden');
+        document.getElementById('ready-screen').classList.remove('hidden');
+    }
+
+    function realStartGame() {
+        document.getElementById('ready-screen').classList.add('hidden');
+        document.getElementById('game').classList.remove('hidden');
+        nextQuestion();
+    }
+
+    function showMenu() {
+        clearInterval(timerInterval);
+        clearTimeout(timeoutNext);
+        document.getElementById('menu').classList.remove('hidden');
+        document.getElementById('ready-screen').classList.add('hidden');
+        document.getElementById('game').classList.add('hidden');
+        document.getElementById('summary').classList.add('hidden');
+    }
+
+    function showSummary() {
+        document.getElementById('game').classList.add('hidden');
+        document.getElementById('summary').classList.remove('hidden');
+        document.getElementById('summary-text').innerText = `Je hebt succesvol ${totalQuestions} oefeningen in beweging uitgevoerd!`;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex > totalQuestions) {
+            showSummary();
+            return;
+        }
+
+        for(let i=0; i<3; i++) document.getElementById(`opt${i}`).classList.remove('correct');
+        
+        let num1, num2, qText;
+        
+        switch(currentMode) {
+            case 'tafels':
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                correctAnswer = num1 * num2;
+                qText = `${num1} x ${num2} =`;
+                break;
+            case 'plus10':
+                num1 = Math.floor(Math.random() * 11);
+                num2 = Math.floor(Math.random() * (11 - num1));
+                correctAnswer = num1 + num2;
+                qText = `${num1} + ${num2} =`;
+                break;
+            case 'min10':
+                num1 = Math.floor(Math.random() * 11);
+                num2 = Math.floor(Math.random() * (num1 + 1));
+                correctAnswer = num1 - num2;
+                qText = `${num1} - ${num2} =`;
+                break;
+            case 'plus20':
+                num1 = Math.floor(Math.random() * 21);
+                num2 = Math.floor(Math.random() * (21 - num1));
+                correctAnswer = num1 + num2;
+                qText = `${num1} + ${num2} =`;
+                break;
+            case 'min20':
+                num1 = Math.floor(Math.random() * 21);
+                num2 = Math.floor(Math.random() * (num1 + 1));
+                correctAnswer = num1 - num2;
+                qText = `${num1} - ${num2} =`;
+                break;
+        }
+
+        document.getElementById('question').innerText = qText;
+
+        let answers = [correctAnswer];
+        while(answers.length < 3) {
+            let fake = correctAnswer + (Math.floor(Math.random() * 7) - 3);
+            if(fake >= 0 && !answers.includes(fake)) answers.push(fake);
+        }
+        
+        answers.sort(() => 0.5 - Math.random());
+
+        let shuffledMovements = [...movements].sort(() => 0.5 - Math.random());
+        answers.forEach((ans, i) => {
+            const opt = document.getElementById(`opt${i}`);
+            opt.querySelector('.option-val').innerText = ans;
+            opt.querySelector('.movement-icon').innerText = shuffledMovements[i].icon;
+            opt.querySelector('.movement-text').innerText = shuffledMovements[i].text;
+            opt.dataset.value = ans;
+        });
+
+        startCountdown();
+    }
+
+    function setCirclePercent(percent, animate) {
+        const circle = document.getElementById('progress-circle');
+        if (animate) {
+            circle.classList.add('animate-timer');
+        } else {
+            circle.classList.remove('animate-timer');
+        }
+        const offset = circleCircumference - (percent / 100) * circleCircumference;
+        circle.style.strokeDashoffset = offset;
+    }
+
+    function startCountdown() {
+        let timeLeft = secondsPerQuestion;
+        const numberEl = document.getElementById('timer-number');
+        
+        numberEl.innerText = timeLeft;
+        setCirclePercent(100, false);
+
+        setTimeout(() => {
+            if(timeLeft > 0) {
+                let percent = ((timeLeft - 1) / secondsPerQuestion) * 100;
+                setCirclePercent(percent, true);
+            }
+        }, 50);
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            if(timeLeft > 0) {
+                numberEl.innerText = timeLeft;
+                let percent = ((timeLeft - 1) / secondsPerQuestion) * 100;
+                setCirclePercent(percent, true);
+            } else {
+                clearInterval(timerInterval);
+                numberEl.innerText = "✓";
+                setCirclePercent(0, true);
+                showAnswer();
+            }
+        }, 1000);
+    }
+
+    function showAnswer() {
+        for(let i=0; i<3; i++) {
+            const opt = document.getElementById(`opt${i}`);
+            if(parseInt(opt.dataset.value) === correctAnswer) {
+                opt.classList.add('correct');
+            }
+        }
+        timeoutNext = setTimeout(nextQuestion, 3500);
+    }
+</script>
+
+</body>
+</html>
